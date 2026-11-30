@@ -94,6 +94,9 @@ data class QuizQuestion(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.parseColor("#090D16")
+        window.navigationBarColor = android.graphics.Color.parseColor("#090D16")
+
         setContent {
             val darkScheme = darkColorScheme(
                 primary = IndigoPrimary,
@@ -104,7 +107,12 @@ class MainActivity : ComponentActivity() {
                 onSurface = TextPrimary
             )
             MaterialTheme(colorScheme = darkScheme) {
-                KunuuStudyMainApp()
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = BgDark
+                ) {
+                    KunuuStudyMainApp()
+                }
             }
         }
     }
