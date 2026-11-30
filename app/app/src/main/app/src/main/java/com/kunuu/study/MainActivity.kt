@@ -1,6 +1,8 @@
 package com.kunuu.study
 
 import android.os.Bundle
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.animateColorAsState
@@ -19,17 +21,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -94,26 +96,53 @@ data class QuizQuestion(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.parseColor("#090D16")
-        window.navigationBarColor = android.graphics.Color.parseColor("#090D16")
 
-        setContent {
-            val darkScheme = darkColorScheme(
-                primary = IndigoPrimary,
-                secondary = VioletAccent,
-                background = BgDark,
-                surface = SurfaceCard,
-                onBackground = TextPrimary,
-                onSurface = TextPrimary
-            )
-            MaterialTheme(colorScheme = darkScheme) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = BgDark
-                ) {
-                    KunuuStudyMainApp()
+        // Agar koi unexpected crash ho toh app bahar fekne ke bajay screen par error dikhaye
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            runOnUiThread {
+                val scroll = ScrollView(this)
+                val tv = TextView(this).apply {
+                    text = "APP CRASH LOG:\n\n${throwable.stackTraceToString()}"
+                    setTextColor(android.graphics.Color.RED)
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    setPadding(32, 64, 32, 32)
+                    textSize = 12f
+                }
+                scroll.addView(tv)
+                setContentView(scroll)
+            }
+        }
+
+        try {
+            window.statusBarColor = android.graphics.Color.parseColor("#090D16")
+            window.navigationBarColor = android.graphics.Color.parseColor("#090D16")
+
+            setContent {
+                val darkScheme = darkColorScheme(
+                    primary = IndigoPrimary,
+                    secondary = VioletAccent,
+                    background = BgDark,
+                    surface = SurfaceCard,
+                    onBackground = TextPrimary,
+                    onSurface = TextPrimary
+                )
+                MaterialTheme(colorScheme = darkScheme) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = BgDark
+                    ) {
+                        KunuuStudyMainApp()
+                    }
                 }
             }
+        } catch (e: Throwable) {
+            val tv = TextView(this).apply {
+                text = "STARTUP ERROR:\n\n${e.stackTraceToString()}"
+                setTextColor(android.graphics.Color.RED)
+                setBackgroundColor(android.graphics.Color.BLACK)
+                setPadding(32, 64, 32, 32)
+            }
+            setContentView(tv)
         }
     }
 }
@@ -205,7 +234,7 @@ fun HomeDashboardScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Icon(Icons.Rounded.Star, contentDescription = null, tint = AmberStreak, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Star, contentDescription = null, tint = AmberStreak, modifier = Modifier.size(16.dp))
                             Text("14 Days", color = AmberStreak, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
@@ -218,7 +247,7 @@ fun HomeDashboardScreen(
                             .border(1.dp, SurfaceBorder, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Notifications, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Notifications, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -296,7 +325,7 @@ fun HomeDashboardScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.CheckCircle,
+                            imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
                             tint = if (task.isDone) EmeraldSuccess else TextSecondary.copy(alpha = 0.35f),
                             modifier = Modifier.size(26.dp)
@@ -312,7 +341,7 @@ fun HomeDashboardScreen(
                             Text(text = task.subtitle, color = TextSecondary, fontSize = 12.sp)
                         }
                     }
-                    Icon(Icons.Rounded.ArrowForward, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.ArrowForward, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -370,7 +399,7 @@ fun HeroStudyCard(progress: Float, onResumeClick: () -> Unit) {
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Resume Study", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
@@ -515,7 +544,7 @@ fun CoursesAndNotesScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Rounded.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp))
                     Box(modifier = Modifier.weight(1f)) {
                         if (searchQuery.isEmpty()) {
                             Text("Chapter ya topic search karo...", color = TextSecondary, fontSize = 14.sp)
@@ -531,7 +560,7 @@ fun CoursesAndNotesScreen() {
                     }
                     if (searchQuery.isNotEmpty()) {
                         Icon(
-                            Icons.Rounded.Close,
+                            Icons.Default.Close,
                             contentDescription = null,
                             tint = TextSecondary,
                             modifier = Modifier
@@ -610,7 +639,7 @@ fun CoursesAndNotesScreen() {
                             .border(1.dp, IndigoPrimary.copy(alpha = 0.5f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = IndigoPrimary)
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = IndigoPrimary)
                     }
                 }
             }
@@ -668,7 +697,7 @@ fun InteractiveQuizScreen() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Icon(Icons.Rounded.Star, contentDescription = null, tint = AmberStreak, modifier = Modifier.size(54.dp))
+                    Icon(Icons.Default.Star, contentDescription = null, tint = AmberStreak, modifier = Modifier.size(54.dp))
                     Text("Quiz Complete!", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                     Text(
                         text = "Tumhara Score: $score / ${questions.size}",
@@ -692,7 +721,7 @@ fun InteractiveQuizScreen() {
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Restart Quiz", fontWeight = FontWeight.Bold)
                     }
@@ -789,7 +818,7 @@ fun InteractiveQuizScreen() {
                             fontWeight = FontWeight.SemiBold
                         )
                         if (isAnswered && isCorrect) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = EmeraldSuccess)
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldSuccess)
                         }
                     }
                 }
@@ -802,7 +831,7 @@ fun InteractiveQuizScreen() {
                     border = BorderStroke(1.dp, IndigoPrimary.copy(alpha = 0.35f))
                 ) {
                     Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Icon(Icons.Rounded.Info, contentDescription = null, tint = IndigoPrimary, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Info, contentDescription = null, tint = IndigoPrimary, modifier = Modifier.size(20.dp))
                         Text(currentQ.explanation, color = TextPrimary, fontSize = 13.sp, lineHeight = 18.sp)
                     }
                 }
@@ -919,10 +948,10 @@ fun StatBox(value: String, label: String, color: Color, modifier: Modifier) {
 @Composable
 fun FloatingCapsuleNavBar(selectedIndex: Int, onSelect: (Int) -> Unit) {
     val navItems = listOf(
-        Pair("Home", Icons.Rounded.Home),
-        Pair("Notes", Icons.Rounded.Search),
-        Pair("Quiz", Icons.Rounded.Star),
-        Pair("Profile", Icons.Rounded.Person)
+        Pair("Home", Icons.Default.Home),
+        Pair("Notes", Icons.Default.Search),
+        Pair("Quiz", Icons.Default.Star),
+        Pair("Profile", Icons.Default.Person)
     )
 
     Box(
